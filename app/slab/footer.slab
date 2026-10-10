@@ -7,54 +7,58 @@
 
 tokens {
   color {
-    leather   #3A2513   // bound-leather chrome ground
-    tooling   #A97B1D   // hairline borders (gilt tooling)
-    gold      #D9A441   // accent
-    goldDeep  #A97B1D   // resting accent
-    cream     #EDE0BE   // primary text on leather
-    parch     #B9A67C   // secondary text on leather
+    soot     #0E0A07   // the binding: footer ground
+    raised   #2E2318   // link hover
+    line     #4B3926   // umber hairline
+    gold     #D9AC4E   // gold leaf
+    goldDeep #A07A2E   // tooling
+    bone     #ECDFC0   // link text
+    boneSoft #BBA886   // secondary text
   }
   text {
-    link { family "Cinzel"; size 13; weight 700; tracking 1.4 }
-    by   { family "Cinzel"; size 12; weight 700; tracking 1.4 }
+    link { family "Alegreya SC"; size 14; weight 700; tracking 1.2 }
+    by   { family "IM Fell English Italic"; size 15 }
   }
 }
 
-// One footer separator, so the "|" inherits its padding from a row.
-def Sep() {
-  row w=hug pad=0,14 {
-    text "|" style=text.link color=color.parch
+// One footer link: 44u tall so a thumb finds it.
+def FootLink(caption, action) {
+  row w=hug h=44 pad=0,12 align=center radius=2 act=action transition=140,ease-out {
+    when hover { bg=color.raised }
+    when pressed { opacity=0.6 }
+    when focus-visible { stroke=color.gold stroke-w=1.5 stroke-align=inside }
+    text caption style=text.link color=color.bone nowrap
+  }
+}
+
+// A gilt lozenge between links, the printer's fleuron.
+def Fleuron() {
+  row w=hug pad=0,6 align=center {
+    rect w=5 h=5 rotate=45 bg=color.goldDeep
   }
 }
 
 col w=fill {
-  // papyrus sinks into the leather cover — gradient, no gilt hairline
-  // (user: a crisp line here reads as two images glued together)
-  rect w=fill h=34 bg=linear(180, #3A251300 0%, #3A2513FF 100%)
-  col w=fill pad=20 bg=color.leather align=center gap=8 {
+  // The page sinks into the back cover.
+  rect w=fill h=40 bg=linear(180, #0E0A0700 0%, #0E0A07FF 100%)
+  col w=fill pad=8,20,22,20 bg=color.soot grain=0.08 align=center gap=10 {
+    // The tooling on the back cover: the same gilt rule the header carries.
+    rect w=fill max-w=520 h=1 bg=linear(90, #A07A2E00 0%, #A07A2ECC 30%, #A07A2ECC 70%, #A07A2E00 100%)
     row w=hug align=center {
-      // Phones: the one-liner ("About Us | Lore Wiki | By Julio Toboso")
-      // ran ~29u past the 360u edge; stacked it always fits (house
-      // threshold, same as the header and the pickers).
-      when w<560 { axis=col gap=6 }
-      row w=hug act=open_about transition=140,ease-out {
-        when hover { scale=1.06 color=color.gold }
-        when pressed { opacity=0.6 }
-        text "About Us" style=text.link color=color.cream nowrap
-      }
-      Sep
-      row w=hug act=open_wiki transition=140,ease-out {
-        when hover { scale=1.06 color=color.gold }
-        when pressed { opacity=0.6 }
-        text "Lore Wiki" style=text.link color=color.cream nowrap
-      }
-      Sep
-      row w=hug align=center gap=6 {
-        text "By" style=text.by color=color.parch
-        row w=hug act=open_julio transition=140,ease-out {
-          when hover { scale=1.06 }
+      // Phones: stacked it always fits (house threshold, same as the
+      // header and the pickers).
+      when w<560 { axis=col gap=0 }
+      FootLink caption="About Us" action=open_about
+      Fleuron
+      FootLink caption="Lore Wiki" action=open_wiki
+      Fleuron
+      row w=hug h=44 align=center gap=6 pad=0,0,0,12 {
+        text "written by" style=text.by color=color.boneSoft nowrap
+        row w=hug h=44 pad=0,6 align=center radius=2 act=open_julio transition=140,ease-out {
+          when hover { bg=color.raised }
           when pressed { opacity=0.6 }
-          text "Julio Toboso" style=text.by color=color.gold nowrap
+          when focus-visible { stroke=color.gold stroke-w=1.5 stroke-align=inside }
+          text "Julio Toboso" style=text.link color=color.gold nowrap
         }
       }
     }

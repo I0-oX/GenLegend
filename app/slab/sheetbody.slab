@@ -1,4 +1,4 @@
-// Gen Legend — the character sheet body: the content written ON the papyrus,
+// Gen Legend — the character sheet body: the ink written ON the parchment,
 // from name to backstory. Compiled with @stencil-hq/slab@0.1.0
 // (`make slab`) and fed by app/static/js/app.js from POST
 // /api/character/generate's `sheet_data`.
@@ -6,12 +6,13 @@
 // One contract, both ends: every param below is a field of that JSON, and
 // every exported def is a list schema Python fills. Change one, change both.
 //
-// Voice: a page of a 14th-century bestiary under candlelight — Cinzel
-// capitals for what is written on the frame, Eagle Lake for what is read,
-// sealing-wax red for the loud numbers, a dark gilt for the labels, and a
-// violet reserved for the spell work so magic reads as magic.
-// No emoji and no colour anywhere: every symbol is line art declared below
-// and painted in `current`, so the ink is one ink.
+// Voice: a parchment leaf laid on the dark table of the grimoire — Grenze
+// Gotisch blackletter for the name and the titles, Alegreya SC for what is
+// written on the frame, IM Fell English for what is read (its italic for
+// flavour), the rubricator's red for the loud numbers, a dark gilt for the
+// labels, and a violet reserved for the spell work so magic reads as magic.
+// No emoji: every symbol is line art declared below and painted in
+// `current`, so the ink is one ink.
 //
 // The rail carries what a player checks mid-fight; the main column carries
 // what a player reads. Under 760u the columns stack rail-first, because the
@@ -19,36 +20,36 @@
 
 tokens {
   color {
-    parch     #DCC49A   // page ground (index.html matches)
-    vellum    #F1E7CC   // panel surface
-    raised    #EBDFBC   // row hover
-    well      #DFCB9E   // inset wells
+    well      #DFCB9E   // inset wells, the chip discs
     line      #96794A   // hairline
-    ink       #2B1E12   // primary text
-    inkSoft   #483418   // secondary text
-    ochre     #7C4F0E   // labels, symbols (dark gold)
-    gilt      #B98A2E   // gilded rule
-    wax       #9E2B25   // sealing wax: the loud one
-    waxDeep   #7E1F1C   // pressed
+    ink       #2B1E12   // primary ink
+    inkSoft   #3F2D15   // secondary ink (≥4.5:1 on the darker mottle)
+    ochre     #4C2F06   // labels, symbols: dark gilt, ≥4.5:1 even on the parchment's darker mottle
+    gilt      #8E6A26   // gilded rule, dark enough to hold on the lit parchment
+    wax       #681815   // the rubricator's red: loud numbers, rubricated runs (≥4.5:1 likewise)
+    name      #8A221E   // sealing wax: the name, set large (≥3:1 on the darker mottle)
     arcane    #4A2E6B   // spell work: violet ink
   }
   text {
-    name     { family "Cinzel"; size 34; weight 700; tracking 1.6; leading 1.1 }
-    title    { family "Cinzel"; size 13; weight 700; tracking 3.4 }
-    head     { family "Cinzel"; size 19; weight 700; tracking 2.6 }
-    subhead  { family "Cinzel"; size 14; weight 700; tracking 2.2 }
-    label    { family "Cinzel"; size 11; weight 700; tracking 1.7 }
-    value    { family "Cinzel"; size 17; weight 700; tracking 0.4 }
-    body     { family "Eagle Lake"; size 15; leading 1.55 }
-    small    { family "Eagle Lake"; size 13.5; leading 1.5 }
-    numeral  { family "Cinzel"; size 22; weight 700 }
-    chip     { family "Eagle Lake"; size 14; leading 1.35 }
+    name     { family "Grenze Gotisch"; size 46; weight 600; leading 1.05 }
+    title    { family "Alegreya SC"; size 15; weight 700; tracking 2 }
+    head     { family "Grenze Gotisch"; size 28; weight 600; leading 1.1 }
+    panel    { family "Grenze Gotisch"; size 22; weight 600; leading 1.1 }
+    subhead  { family "Alegreya SC"; size 16; weight 700; tracking 0.8 }
+    label    { family "Alegreya SC"; size 12; weight 700; tracking 1.1 }
+    body     { family "IM Fell English"; size 17; leading 1.5 }
+    small    { family "IM Fell English"; size 15.5; leading 1.45 }
+    flavor   { family "IM Fell English Italic"; size 16; leading 1.45 }
+    numeral  { family "Grenze Gotisch"; size 30; weight 600 }
+    // Ledger values: Alegreya SC's lining figures, because Fell's old-style
+    // "11" reads as two strokes where an armour class must be unmistakable.
+    chip     { family "Alegreya SC"; size 16; weight 700; tracking 0.3; leading 1.3 }
   }
   fx {
-    // A ruled wash, not a card: the ground's mottle reads through, the
-    // ink sits on the same page the rest of the sheet is written on.
-    // No outer stroke — sections are ruled by their inner hairlines.
-    panel   { bg linear(180, #F3EAD369 0%, #EBDFBB60 100%); radius 4; grain 0.05 }
+    // A ruled wash, not a card: the parchment's mottle reads through, the
+    // ink sits on the same leaf the rest of the sheet is written on, ruled
+    // at its edge by one faint gilt line.
+    panel   { bg linear(180, #F3EAD369 0%, #EBDFBB60 100%); radius 3; grain 0.05; stroke #96794A59; stroke-w 1 }
   }
 }
 
@@ -56,11 +57,11 @@ tokens {
 // cascade to give it a style. Not `weight=700`: a family registers ONE
 // face (registerFont is keyed by family), so weight-700 runs measure
 // against the bundled fallback's narrower metrics while the DOM paints
-// synthesized Eagle Lake — the advance comes up ~7% short and every run
-// after a bold one lands on top of it. Rubrication instead: sealing-wax
-// red is the palette's "loud one", and `color` never touches measurement.
-// slab 0.1.0 can paint italic only unconditionally, so flavour gets its
-// own schema below and rules keep the wax alone.
+// synthesized faces — the advance comes up ~7% short and every run
+// after a bold one lands on top of it. Rubrication instead: the red is
+// the palette's "loud one", and `color` never touches measurement.
+// Flavour gets its own schema below, set in the real Fell italic face, and
+// rules keep the rubric alone.
 def Run(content="", bold=false) export {
   span content {
     when bold { color=color.wax }
@@ -75,19 +76,18 @@ def Para(runs=list(Run)) export {
   para style=text.body color=color.ink w=fill pad=3,0 { each runs }
 }
 
-// One flavour paragraph: italic, a shade quieter than the rules. The runs
-// are plain `Run`s — slab's inheritance whitelist carries `italic` from the
-// paragraph into every run (0.1.0's span rejects an `italic` attr of its
-// own: it would paint the literal word).
+// One flavour paragraph: the Fell italic face, a shade quieter than the
+// rules. The runs are plain `Run`s; the family is the paragraph's, which
+// every span inherits — a real italic face, not a synthesized slant.
 def FlavorPara(runs=list(Run)) export {
-  para style=text.small color=color.inkSoft italic w=fill pad=2,0 { each runs }
+  para style=text.flavor color=color.inkSoft w=fill pad=2,0 { each runs }
 }
 
 // One bullet: a gilt disc in the margin, the text beside it. The bottom
 // pad keeps consecutive bullets apart (`each` items get no container gap).
 def Bullet(runs=list(Run)) export {
   row w=fill pad=0,0,4,0 gap=9 align=start {
-    rect w=5 h=5 radius=999 bg=color.ochre
+    rect w=5 h=5 rotate=45 bg=color.ochre
     para style=text.body color=color.ink w=fill { each runs }
   }
 }
@@ -122,7 +122,7 @@ def Chip(glyph="", show_glyph=false, symbol="", caption="", value="", \
       stroke=color.line stroke-w=1 stroke-sides=b {
     when show_mark {
       row w=25 h=25 radius=999 bg=color.well stroke=color.line stroke-w=1 \
-          pad=5,5 grain=0.1 {
+          pad=5,5 grain=0.06 {
         when show_glyph {
           icon glyph size=15 color=color.ochre
         }
@@ -133,28 +133,24 @@ def Chip(glyph="", show_glyph=false, symbol="", caption="", value="", \
     }
     when has_body {
       col w=fill gap=1 {
-        text caption style=text.label color=color.inkSoft w=fill ellipsis
+        text caption style=text.label color=color.ochre w=fill ellipsis
         text value style=text.chip color=color.ink w=fill ellipsis
       }
     }
   }
 }
 
-// One ability score, a cell of the roll: its sigil, the score written out,
-// the modifier beside it.
+// One ability score as a ledger line: its sigil, the ability, a leader,
+// the score in the rubricator's red and the modifier set in its own
+// column, the way the skills below keep their numbers.
 def Score(glyph="", caption="", value="", mod="") export {
-  col w=fill pad=9,6 gap=3 align=center \
+  row w=fill h=36 gap=9 align=center \
       stroke=color.line stroke-w=1 stroke-sides=b {
     icon glyph size=17 color=color.ochre
-    row pack=center gap=4 align=center {
-      text value style=text.numeral color=color.wax
-      text mod style=text.label color=color.ochre
-    }
-    // Cinzel caps at text.label's 11/1.7 measure ~100px — wider than the
-    // 87px grid cell — so CONSTITUTION/INTELLIGENCE hard-break mid-word.
-    // size 9 / tracking 0.5 measures ~79px: one clean line.
-    text caption style=text.label color=color.inkSoft align-text=center \
-      size=9 tracking=0.5
+    text caption style=text.subhead color=color.ink w=fill ellipsis
+    rect w=14 h=1 bg=color.line opacity=0.7
+    text value style=text.numeral size=26 color=color.wax w=34 align-text=end
+    text mod style=text.subhead color=color.ochre w=34 align-text=end
   }
 }
 
@@ -202,12 +198,12 @@ def Attack(name="", base="", prof="") export {
 // text.label's 11/1.7 clips them to "ABILIT"/"TOTA".
 def AttackHead() export {
   row w=fill h=17 gap=7 align=center {
-    text "ABILITY" style=text.label color=color.inkSoft w=56 \
-      size=9 tracking=1
-    text "BASE" style=text.label color=color.inkSoft w=fill align-text=end
+    text "Ability" style=text.label color=color.inkSoft w=56 \
+      size=10 tracking=0.6
+    text "Base" style=text.label color=color.inkSoft w=fill align-text=end
     rect w=14 h=1 bg=none
-    text "TOTAL" style=text.label color=color.inkSoft w=40 align-text=end \
-      size=9 tracking=1
+    text "Total" style=text.label color=color.inkSoft w=40 align-text=end \
+      size=10 tracking=0.6
   }
 }
 
@@ -216,12 +212,11 @@ def NamedItem(body="") export {
   text body style=text.small color=color.ink w=fill
 }
 
-// A titled block of plain names in the rail. The bottom pad (14, the
-// rail's own gap) separates the panels — the three lists live together
-// inside one `when`, which parents its children with gap 0.
+// A titled panel of plain names in the rail; the rail's lists column
+// spaces the three panels.
 def NamedList(title="", items=list(NamedItem)) export {
-  col w=fill gap=4 pad=0,0,14,0 {
-    text title style=text.head size=15 color=color.ink
+  col w=fill gap=4 pad=14 style=fx.panel {
+    text title style=text.panel color=color.ink
     rect h=1 w=fill bg=color.line opacity=0.6
     each items
   }
@@ -251,11 +246,10 @@ def Entry(name="", sub="", has_name=false, has_sub=false, \
     when has_name {
       text name style=text.subhead color=color.ink w=fill
     }
-    // `italic` on a leaf paints the literal word "italic" (0.1.0 quirk, see
-    // FlavorPara) — the sub rides a `para`, the shape every flavour line
-    // already uses, so it at least keeps its place and its small style.
+    // The sub rides a `para` in the Fell italic face, the same shape every
+    // flavour line uses.
     when has_sub {
-      para style=text.small color=color.inkSoft italic w=fill { span sub }
+      para style=text.flavor color=color.inkSoft w=fill { span sub }
     }
     // A `when` box parents its children with gap 0, so each list inside one
     // gets an explicit gapped col — otherwise every paragraph, bullet and
@@ -342,7 +336,7 @@ def Section(glyph="", show_glyph=false, numeral="", has_numeral=false, \
       }
       row w=fill gap=6 align=center {
         rect h=1 w=fill bg=color.gilt
-        rect w=5 h=5 radius=999 bg=color.wax
+        rect w=6 h=6 rotate=45 bg=color.wax
         rect h=1 w=18 bg=color.gilt
       }
     }
@@ -385,28 +379,28 @@ params {
   sections      list(Section) = []
 }
 
-col#page w=fill pad=22,20 gap=20 {
+col#page w=fill pad=26,20 gap=24 {
   // Phones: the ground needs less frame so the ink gets more column.
-  when w<560 { pad=16,12 gap=16 }
-  // The header: the name in capitals, the title beneath it, then the seal
-  // line that opens every page.
-  col key=head w=fill gap=7 {
+  when w<560 { pad=16,12 gap=18 }
+  // The header: the name in gold blackletter, the title beneath it, then
+  // the seal line that opens every page.
+  col key=head w=fill gap=6 {
     when has_name {
-      text param.name style=text.name color=color.wax w=fill {
-        // A long name in 34u Cinzel runs off a 360u screen; 26u keeps the
-        // capitals without buying an ellipsis.
-        when w<560 { size=26 tracking=1.2 }
+      text param.name style=text.name color=color.name w=fill {
+        // A long name in 46u blackletter runs off a 360u screen; 34u
+        // keeps the weight without buying an ellipsis.
+        when w<560 { size=34 }
       }
     }
     when has_title {
-      text param.title style=text.title color=color.ochre w=fill
+      text param.title style=text.title color=color.inkSoft w=fill
     }
     when show_seal {
-      row w=fill gap=7 align=center {
+      row w=fill gap=8 align=center pad=6,0,0,0 {
         rect h=1 w=14 bg=color.gilt
-        rect w=5 h=5 radius=999 bg=color.wax
-        rect h=1 w=fill bg=color.gilt opacity=0.7
-        text "MEMENTO" style=text.label color=color.inkSoft opacity=0.7
+        rect w=6 h=6 rotate=45 bg=color.wax
+        rect h=1 w=fill bg=linear(90, #A07A2E 0%, #A07A2E55 100%)
+        text "Memento" style=text.label color=color.inkSoft
         rect h=1 w=14 bg=color.gilt
       }
     }
@@ -418,32 +412,30 @@ col#page w=fill pad=22,20 gap=20 {
     when w<760 { axis=col }
     when w<560 { gap=14 }
 
-    col key=rail w=300 min-w=260 gap=14 {
+    col key=rail w=320 min-w=260 gap=16 {
       when w<760 { w=fill }
 
       when has_chips {
-        col key=particulars w=fill pad=11 gap=3 \
+        col key=particulars w=fill pad=14 gap=3 \
             style=fx.panel {
-          text "PARTICULARS" style=text.head size=15 color=color.ink
+          text "Particulars" style=text.panel color=color.ink
           rect h=1 w=fill bg=color.line opacity=0.6
           each param.chips
         }
       }
 
       when has_scores {
-        col key=scores w=fill pad=11 gap=7 style=fx.panel {
-          text "ABILITIES" style=text.head size=15 color=color.ink
+        col key=scores w=fill pad=14 gap=7 style=fx.panel {
+          text "Abilities" style=text.panel color=color.ink
           rect h=1 w=fill bg=color.line opacity=0.6
-          grid w=fill cols=fill,fill,fill gap=0,8 {
-            each param.scores
-          }
+          each param.scores
         }
       }
 
       when has_skills {
-        col key=skills w=fill pad=11 gap=5 style=fx.panel {
+        col key=skills w=fill pad=14 gap=5 style=fx.panel {
           row w=fill gap=8 align=center {
-            text "SKILLS" style=text.head size=15 color=color.ink w=fill
+            text "Skills" style=text.panel color=color.ink w=fill
             text param.passive style=text.label color=color.inkSoft
           }
           rect h=1 w=fill bg=color.line opacity=0.6
@@ -452,16 +444,16 @@ col#page w=fill pad=22,20 gap=20 {
       }
 
       when has_saves {
-        col key=saves w=fill pad=11 gap=5 style=fx.panel {
-          text "SAVING THROWS" style=text.head size=15 color=color.ink
+        col key=saves w=fill pad=14 gap=5 style=fx.panel {
+          text "Saving Throws" style=text.panel color=color.ink
           rect h=1 w=fill bg=color.line opacity=0.6
           each param.saves
         }
       }
 
       when has_attacks {
-        col key=attacks w=fill pad=11 gap=5 style=fx.panel {
-          text "ATTACK ROLLS" style=text.head size=15 color=color.ink
+        col key=attacks w=fill pad=14 gap=5 style=fx.panel {
+          text "Attack Rolls" style=text.panel color=color.ink
           rect h=1 w=fill bg=color.line opacity=0.6
           AttackHead
           each param.attacks
@@ -471,20 +463,20 @@ col#page w=fill pad=22,20 gap=20 {
       when has_lists {
         // The three name panels sit together inside this one `when`
         // (gap 0), so they carry the rail's own gap in an inner col.
-        col w=fill gap=14 { each param.lists }
+        col w=fill gap=16 { each param.lists }
       }
 
       when has_magic {
-        col key=magic w=fill pad=11 gap=3 style=fx.panel {
-          text "SPELLS & RESOURCES" style=text.head size=15 color=color.arcane
+        col key=magic w=fill pad=14 gap=3 style=fx.panel {
+          text "Spells & Resources" style=text.panel color=color.arcane
           rect h=1 w=fill bg=color.arcane opacity=0.5
           each param.magic
         }
       }
 
       when has_slots {
-        col key=slots w=fill pad=11 gap=5 style=fx.panel {
-          text param.slots_title style=text.head size=15 color=color.arcane
+        col key=slots w=fill pad=14 gap=5 style=fx.panel {
+          text param.slots_title style=text.panel color=color.arcane
           rect h=1 w=fill bg=color.arcane opacity=0.5
           each param.slots
           each param.slot_notes
@@ -492,8 +484,8 @@ col#page w=fill pad=22,20 gap=20 {
       }
 
       when has_spells {
-        col key=known w=fill pad=11 gap=9 style=fx.panel {
-          text "KNOWN SPELLS" style=text.head size=15 color=color.arcane
+        col key=known w=fill pad=14 gap=9 style=fx.panel {
+          text "Known Spells" style=text.panel color=color.arcane
           rect h=1 w=fill bg=color.arcane opacity=0.5
           each param.spells
         }
@@ -510,7 +502,7 @@ col#page w=fill pad=22,20 gap=20 {
 // ------------------------------------------------------------------
 // Icons — the sheet's whole vocabulary of symbols, as line art.
 // Sourced from app/static/icons/ (game-icons.net, CC BY 3.0, see README)
-// so the painter can emit them in `current` and the parchment keeps one ink.
+// so the painter can emit them in `current` and the ink stays one ink.
 // ------------------------------------------------------------------
 
 

@@ -12,48 +12,53 @@
 // re-forge immediately, generate applies the picked dimensions, share copies
 // the canonical character URL.
 //
-// House palette (shared by shell / footer / forge / sheet): a papyrus page
-// inside a bound-leather grimoire — vellum panels with procedural grain,
-// ink-brown text, dark-gilt labels, sealing-wax red for the loud one.
-// Motion: overlays unfurl as they drop, hovers pop via transitions, the wax
-// dot stamps when a row becomes picked, FORGING… ticks only while busy.
+// House palette (shared by shell / footer / forge / sheet / sheetbody): a
+// Book of Black Hours read by one candle — black-dyed vellum, gold leaf for
+// titles and tooling, bone ink for what is read, oxblood wax for the loud
+// one. Motion: overlays unfurl as they drop, hovers warm via transitions,
+// the vermilion lozenge stamps when a row becomes picked, FORGING… ticks
+// only while busy.
 
 tokens {
   color {
-    parch      #DCC49A   // aged page ground (index.html matches)
-    vellum     #F1E7CC   // card surface
-    raised     #EBDFBC   // hover / picked rows
-    well       #DFCB9E   // inset wells (option overlays)
-    field      #EEE3C2   // input strips sit between card and well
-    line       #96794A   // hairline borders
-    ochre      #7C4F0E   // labels, values, carets (dark gold)
-    ochreDeep  #5E3B0A   // resting accent stroke
-    wax        #9E2B25   // the loud one (sealing wax)
-    waxDeep    #7E1F1C   // pressed
-    ink        #2B1E12   // primary text
-    inkSoft    #483418   // secondary text
+    soot      #0E0A07   // deepest black
+    bole      #231A12   // panel ground
+    raised    #2E2318   // hover / picked rows
+    well      #130E0A   // inset wells (option overlays)
+    line      #4B3926   // umber hairline
+    gold      #D9AC4E   // gold leaf: labels, carets
+    goldHi    #F0D58E   // gold catching the candle
+    goldDeep  #A07A2E   // tooling stroke
+    bone      #ECDFC0   // primary ink
+    boneSoft  #BBA886   // secondary ink
+    ash       #A39072   // tertiary ink
+    rubric    #E07A55   // vermilion: the rubricator's red
+    wax       #8C241C   // oxblood sealing wax
+    waxHi     #A8322A   // wax under the pointer
   }
   text {
-    kicker { family "Cinzel"; size 14; weight 700; tracking 3 }
-    label  { family "Cinzel"; size 12; weight 700; tracking 1.6 }
-    opt    { family "Eagle Lake"; size 16; weight 400 }
-    field  { family "Eagle Lake"; size 15; weight 400 }
-    button { family "Cinzel"; size 13; weight 700; tracking 1.8 }
-    level  { family "Cinzel"; size 17; weight 700 }
-    hint   { family "Cinzel"; size 12; weight 700; tracking 1.2 }
+    kicker { family "Grenze Gotisch"; size 24; weight 600 }
+    label  { family "Alegreya SC"; size 13; weight 700; tracking 1.4 }
+    opt    { family "IM Fell English"; size 18 }
+    field  { family "IM Fell English"; size 17 }
+    button { family "Alegreya SC"; size 15; weight 700; tracking 1.4 }
+    level  { family "Grenze Gotisch"; size 26; weight 600 }
+    step   { family "Alegreya SC"; size 20; weight 700 }
+    hint   { family "IM Fell English Italic"; size 15 }
   }
   fx {
-    // Ruled wash, not a floating card: the ground reads through, the
-    // form is written on the same page the sheet is.
-    card  { bg linear(180, #F4EBD469 0%, #EADDBA60 100%); radius 4; grain 0.05 }
-    well  { bg radial(#E4D2A6E6 0%, #D8C294DE 100%); stroke #96794A; stroke-w 1; radius 6; grain 0.11 }
-    step  { bg none; stroke #96794A; stroke-w 1; radius 4 }
-    button { bg #9E2B25; radius 4 }
-    ghost { stroke #96794A; stroke-w 1; radius 4 }
+    // The tooled board, as on the Home forge: a gilt rule at the edge, a
+    // fainter one inset.
+    card  { bg linear(180, #251B13F5 0%, #1A130DF5 100%); radius 3; grain 0.06; stroke #A07A2E; stroke-w 1 }
+    well  { bg #130E0A; stroke #6E5536; stroke-w 1; radius 2; grain 0.05 }
+    step  { bg none; stroke #6E5536; stroke-w 1; radius 2 }
+    button { bg linear(180, #9A2A21 0%, #7A1F19 100%); radius 3; stroke #D9AC4E99; stroke-w 1; stroke-align inside }
+    ghost { stroke #A07A2E; stroke-w 1; radius 3 }
   }
   shadow {
-    well inset,0,2,8,#6E52303D
-    lift 0,5,14,#8E242659
+    board 0,18,40,#000000A6
+    wax   0,6,16,#000000B3
+    drop  0,14,32,#000000E6
   }
 }
 
@@ -65,13 +70,13 @@ anim unfurl {
 
 // The forge hammers while a generate is in flight.
 anim forging {
-  0% { content="FORGING" }
-  34% { content="FORGING." }
-  67% { content="FORGING.." }
-  100% { content="FORGING..." }
+  0% { content="Forging" }
+  34% { content="Forging." }
+  67% { content="Forging.." }
+  100% { content="Forging..." }
 }
 
-// The wax seal stamps down when a row becomes picked.
+// The rubricator's mark stamps down when a row becomes picked.
 anim pop {
   0% { scale=0.2 }
   70% { scale=1.3 }
@@ -81,19 +86,20 @@ anim pop {
 // One dropdown option. The host keys every item "field|Name", so a single
 // `pick` signal carries both the selector and the choice.
 def Option(name="", picked=false) export {
-  row w=fill h=34 pad=6,10 radius=6 align=center act=pick transition=160,ease-out {
-    when hover { bg=color.raised scale=1.02 }
+  row w=fill h=38 pad=6,10 gap=10 radius=2 align=center act=pick transition=160,ease-out {
+    when coarse { h=44 }
+    when hover { bg=color.raised }
     when pressed { opacity=0.8 }
-    when focus-visible { stroke=color.ochre stroke-w=2 stroke-align=inside }
+    when focus-visible { stroke=color.gold stroke-w=1.5 stroke-align=inside }
     when picked {
-      bg=color.vellum
-      stroke=color.ochre
+      bg=color.raised
+      stroke=color.goldDeep
       stroke-w=1
       stroke-align=inside
-      // The wax seal stamps down the moment the row becomes picked.
-      rect w=6 h=6 radius=999 bg=color.wax animate=pop,300,once,ease-out
+      // A vermilion lozenge, stamped the moment the row becomes picked.
+      rect w=7 h=7 rotate=45 bg=color.rubric animate=pop,300,once,ease-out
     }
-    text name style=text.opt color=color.ink w=fill ellipsis nowrap
+    text name style=text.opt color=color.bone w=fill ellipsis nowrap
   }
 }
 
@@ -102,18 +108,23 @@ def Option(name="", picked=false) export {
 // the card level (§6.10) so opening it does NOT grow the toolbar —
 // attach= points at this field row's stable node key.
 def Selector(caption, value, action) {
-  col key=sel w=fill gap=4 {
-    text caption style=text.label color=color.inkSoft
-    row key=field w=fill h=34 pad=0,2 gap=8 align=center \
+  col key=sel w=fill gap=2 {
+    text caption style=text.label color=color.gold
+    // 44u: the touch floor, and the height app.js's outside-click test
+    // recognises as a selector field row.
+    row key=field w=fill h=44 pad=0,4 gap=10 align=center radius=2 \
         act=action transition=160,ease-out {
       when hover { bg=color.raised }
       when pressed { opacity=0.85 }
-      when focus-visible { bg=color.raised stroke=color.ochre stroke-w=2 stroke-align=inside }
-      text value style=text.opt color=color.ink w=fill ellipsis nowrap
-      text "▾" style=text.opt color=color.ochre
+      when focus-visible { bg=color.raised stroke=color.gold stroke-w=1.5 stroke-align=inside }
+      text value style=text.opt color=color.bone w=fill ellipsis nowrap
+      // the caret: a small gilt chevron drawn as two strokes
+      canvas w=10 h=6 {
+        path "M0 0 L5 6 L10 0" stroke=color.gold stroke-w=1.5 bg=none
+      }
     }
-    // the writing line — the value sits ON the papyrus
-    rect w=fill h=1 bg=color.line opacity=0.9
+    // the writing line — the value sits ON the vellum
+    rect w=fill h=1 bg=color.goldDeep opacity=0.7
   }
 }
 
@@ -141,72 +152,91 @@ col key=page w=fill gap=14 {
   // option overlays are siblings AFTER it, so they paint above the actions
   // row and never contribute to the card's hug height.
   stack key=card w=fill {
-    col key=flow w=fill pad=18 gap=14 style=fx.card {
-      // Toolbar head: the kicker on the left, the share status on the right.
-      row key=head w=fill align=center gap=12 {
-        text param.title style=text.kicker color=color.ochre w=fill
-        when share_error {
-          text param.share_status style=text.hint color=color.wax
-        }
-        when !share_error {
-          text param.share_status style=text.hint color=color.inkSoft
-        }
-      }
-
-      row key=selects w=fill gap=12 align=start {
-        when w<860 { axis=col }
-        Selector caption="SPECIES" value=param.species action=open_species
-        Selector caption="BACKGROUND" value=param.background action=open_background
-        Selector caption="CLASS" value=param.char_class action=open_class
-        Selector caption="SPECIALIZATION" value=param.specialization action=open_specialization
-      }
-
-      row key=actions w=fill gap=16 align=center {
-        when w<860 { axis=col }
-
-        // Level stepper — both steps re-forge at once.
-        row w=hug gap=8 align=center {
-          row w=44 h=44 style=fx.step act=level_down align=center pack=center \
-              transition=160,ease-out {
-            when hover { bg=color.raised stroke=color.ochre stroke-w=1.5 scale=1.08 }
-            when pressed { opacity=0.8 }
-            text "-" style=text.level color=color.ink align-text=center
+    col key=flow w=fill pad=5 style=fx.card shadow=shadow.board {
+      col key=inner w=fill pad=18,22 gap=16 radius=2 stroke=#A07A2E59 stroke-w=1 {
+        when w<560 { pad=14 }
+        // Toolbar head: the title on the left, the share status on the right.
+        row key=head w=fill align=center gap=12 {
+          text param.title style=text.kicker color=color.gold w=fill
+          when share_error {
+            text param.share_status style=text.hint color=color.rubric
           }
-          col w=hug align=center gap=2 {
-            text "LEVEL" style=text.label color=color.inkSoft align-text=center
-            text param.level style=text.level color=color.wax align-text=center
-          }
-          row w=44 h=44 style=fx.step act=level_up align=center pack=center \
-              transition=160,ease-out {
-            when hover { bg=color.raised stroke=color.ochre stroke-w=1.5 scale=1.08 }
-            when pressed { opacity=0.8 }
-            text "+" style=text.level color=color.ink align-text=center
+          when !share_error {
+            text param.share_status style=text.hint color=color.boneSoft
           }
         }
 
-        spacer
-
-        when !busy {
-          row w=hug h=44 pad=0,24 style=fx.button shadow=shadow.lift act=generate \
-              align=center transition=160,ease-out {
-            when hover { bg=color.waxDeep scale=1.04 }
-            when pressed { opacity=0.85 }
-            when focus-visible { stroke=color.ochre stroke-w=3 stroke-align=inside }
-            text "GENERATE" style=text.button color=#F4ECD8 nowrap
+        // Two pairs: one row of four on wide screens; under 860u the pairs
+        // stack, two selectors a line, so the bar never fills a phone's
+        // first screen before the character's name.
+        row key=selects w=fill gap=18 align=start {
+          when w<860 { axis=col gap=10 }
+          row key=a w=fill gap=18 align=start {
+            when w<560 { gap=12 }
+            Selector caption="Species" value=param.species action=open_species
+            Selector caption="Background" value=param.background action=open_background
           }
-          row w=hug h=44 pad=0,24 style=fx.ghost act=share align=center \
-              transition=160,ease-out {
-            when hover { bg=color.raised stroke=color.ochre stroke-w=1.5 scale=1.04 }
-            when pressed { opacity=0.8 }
-            when focus-visible { stroke=color.ochre stroke-w=2 stroke-align=inside }
-            text "SHARE" style=text.button color=color.ochre nowrap
+          row key=b w=fill gap=18 align=start {
+            when w<560 { gap=12 }
+            Selector caption="Class" value=param.char_class action=open_class
+            Selector caption="Specialization" value=param.specialization action=open_specialization
           }
         }
-        when busy {
-          // Fixed width so the ticking dots never jiggle the row.
-          row w=hug h=44 pad=0,24 align=center {
-            text "FORGING..." style=text.button color=color.inkSoft w=150 \
-                align-text=center animate=forging,1200,loop
+
+        row key=actions w=fill gap=16 align=center pad=2,0,0,0 {
+          when w<860 { axis=col align=start }
+
+          // Level stepper — both steps re-forge at once.
+          row w=hug gap=10 align=center {
+            row w=44 h=44 style=fx.step act=level_down align=center pack=center \
+                transition=160,ease-out {
+              when hover { bg=color.raised stroke=color.gold }
+              when pressed { opacity=0.8 }
+              when focus-visible { stroke=color.gold stroke-w=2 stroke-align=inside }
+              rect w=12 h=1.5 bg=color.bone
+            }
+            col w=hug min-w=52 align=center gap=0 {
+              text "Level" style=text.label color=color.gold align-text=center
+              text param.level style=text.level color=color.rubric align-text=center
+            }
+            row w=44 h=44 style=fx.step act=level_up align=center pack=center \
+                transition=160,ease-out {
+              when hover { bg=color.raised stroke=color.gold }
+              when pressed { opacity=0.8 }
+              when focus-visible { stroke=color.gold stroke-w=2 stroke-align=inside }
+              stack w=12 h=12 {
+                rect self=center w=12 h=1.5 bg=color.bone
+                rect self=center w=1.5 h=12 bg=color.bone
+              }
+            }
+          }
+
+          spacer
+
+          when !busy {
+            row w=hug gap=12 align=center {
+              row w=hug h=48 pad=0,26 style=fx.button shadow=shadow.wax act=generate \
+                  align=center transition=160,ease-out {
+                when hover { bg=color.waxHi stroke=color.gold scale=1.02 }
+                when pressed { opacity=0.85 scale=0.99 }
+                when focus-visible { stroke=color.goldHi stroke-w=2 }
+                text "Generate" style=text.button color=color.bone nowrap
+              }
+              row w=hug h=48 pad=0,24 style=fx.ghost act=share align=center \
+                  transition=160,ease-out {
+                when hover { bg=color.raised stroke=color.gold }
+                when pressed { opacity=0.8 }
+                when focus-visible { stroke=color.goldHi stroke-w=2 stroke-align=inside }
+                text "Share" style=text.button color=color.gold nowrap
+              }
+            }
+          }
+          when busy {
+            // Fixed width so the ticking dots never jiggle the row.
+            row w=hug h=48 pad=0,24 align=center {
+              text "Forging..." style=text.hint color=color.boneSoft w=150 \
+                  size=18 align-text=center animate=forging,1200,loop
+            }
           }
         }
       }
@@ -218,55 +248,55 @@ col key=page w=fill gap=14 {
     // the overlay child itself (animate as a direct `when` patch is not
     // supported by slab 0.1.0).
     when open_species {
-      col w=24% min-w=240 h=176 pad=6 gap=3 style=fx.well radius=6 \
-          shadow=0,8,24,#3A2A14B3 scroll \
-          scrollbar=auto scrollbar-w=4 scrollbar-fg=color.ochre scrollbar-bg=#8A5A1233 \
-          attach="page/card/flow/selects/Selector@0/sel/field" \
+      col w=24% min-w=240 h=196 pad=5 gap=1 style=fx.well \
+          shadow=shadow.drop scroll \
+          scrollbar=auto scrollbar-w=4 scrollbar-fg=color.goldDeep scrollbar-bg=#4B392640 \
+          attach="page/card/flow/inner/selects/a/Selector@0/sel/field" \
           gravity=below-start collide=none offset=0,6 \
           animate=unfurl,220,once,ease-out {
-        when w<860 { w=fill }
+        when w<860 { w=48% min-w=200 }
         each param.field_options #option
       }
     }
     when open_background {
-      col w=24% min-w=240 h=176 pad=6 gap=3 style=fx.well radius=6 \
-          shadow=0,8,24,#3A2A14B3 scroll \
-          scrollbar=auto scrollbar-w=4 scrollbar-fg=color.ochre scrollbar-bg=#8A5A1233 \
-          attach="page/card/flow/selects/Selector@1/sel/field" \
-          gravity=below-start collide=none offset=0,6 \
+      col w=24% min-w=240 h=196 pad=5 gap=1 style=fx.well \
+          shadow=shadow.drop scroll \
+          scrollbar=auto scrollbar-w=4 scrollbar-fg=color.goldDeep scrollbar-bg=#4B392640 \
+          attach="page/card/flow/inner/selects/a/Selector@1/sel/field" \
+          gravity=below-end collide=none offset=0,6 \
           animate=unfurl,220,once,ease-out {
-        when w<860 { w=fill }
+        when w<860 { w=48% min-w=200 }
         each param.field_options #option
       }
     }
     when open_char_class {
-      col w=24% min-w=240 h=176 pad=6 gap=3 style=fx.well radius=6 \
-          shadow=0,8,24,#3A2A14B3 scroll \
-          scrollbar=auto scrollbar-w=4 scrollbar-fg=color.ochre scrollbar-bg=#8A5A1233 \
-          attach="page/card/flow/selects/Selector@2/sel/field" \
+      col w=24% min-w=240 h=196 pad=5 gap=1 style=fx.well \
+          shadow=shadow.drop scroll \
+          scrollbar=auto scrollbar-w=4 scrollbar-fg=color.goldDeep scrollbar-bg=#4B392640 \
+          attach="page/card/flow/inner/selects/b/Selector@0/sel/field" \
           gravity=below-start collide=none offset=0,6 \
           animate=unfurl,220,once,ease-out {
-        when w<860 { w=fill }
+        when w<860 { w=48% min-w=200 }
         each param.field_options #option
       }
     }
     when open_specialization {
-      col w=24% min-w=240 h=176 pad=6 gap=3 style=fx.well radius=6 \
-          shadow=0,8,24,#3A2A14B3 scroll \
-          scrollbar=auto scrollbar-w=4 scrollbar-fg=color.ochre scrollbar-bg=#8A5A1233 \
-          attach="page/card/flow/selects/Selector@3/sel/field" \
-          gravity=below-start collide=none offset=0,6 \
+      col w=24% min-w=240 h=196 pad=5 gap=1 style=fx.well \
+          shadow=shadow.drop scroll \
+          scrollbar=auto scrollbar-w=4 scrollbar-fg=color.goldDeep scrollbar-bg=#4B392640 \
+          attach="page/card/flow/inner/selects/b/Selector@1/sel/field" \
+          gravity=below-end collide=none offset=0,6 \
           animate=unfurl,220,once,ease-out {
-        when w<860 { w=fill }
+        when w<860 { w=48% min-w=200 }
         each param.field_options #option
       }
     }
   }
 
   when error_shown {
-    col key=failure w=fill pad=16 gap=6 style=fx.card {
-      text "THE FORGE COULD NOT FINISH" style=text.label color=color.wax
-      text param.error style=text.field color=color.ink w=fill
+    col key=failure w=fill pad=16,20 gap=6 style=fx.card stroke=color.rubric {
+      text "The forge could not finish" style=text.label color=color.rubric
+      text param.error style=text.field color=color.bone w=fill
     }
   }
 }

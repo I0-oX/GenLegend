@@ -8,58 +8,56 @@
 // nav_dm are the parked first-publish chrome, hidden while param.parked —
 // set data-player-only="false" on <gl-shell> to restore them.
 //
-// House palette (shared by shell / footer / forge / sheet): the chrome is
-// bound leather with gilt tooling, the pages are parchment — a grimoire open
-// on the table. Cream/parch text on leather, gold for the tooling.
+// House palette (shared by shell / footer / forge / sheet / sheetbody): a
+// Book of Black Hours read by one candle — soot and black-dyed vellum, gold
+// leaf for the tooling and the titles, bone ink for what is read.
 
 tokens {
   color {
-    leather      #3A2513   // bound-leather chrome ground
-    leatherHover #4E3A22   // raised leather, pill hover
-    tooling      #A97B1D   // hairline borders (gilt tooling)
-    gold         #D9A441   // brand, gilt accents
-    goldDeep     #A97B1D   // resting accent stroke
-    cream        #EDE0BE   // primary text on leather
-    parch        #B9A67C   // secondary text on leather
-    wax          #9E2B25   // the loud one (sealing wax)
+    soot     #0E0A07   // the binding: header ground
+    raised   #2E2318   // nav hover
+    line     #4B3926   // umber hairline
+    gold     #D9AC4E   // gold leaf: brand, tooling
+    goldHi   #F0D58E   // gold catching the candle
+    goldDeep #A07A2E   // resting tooling stroke
+    bone     #ECDFC0   // nav text
   }
   text {
-    brand { family "Cinzel"; size 24; weight 700 }
-    nav   { family "Cinzel"; size 14; weight 700; tracking 1.6 }
-  }
-  fx {
-    pill { stroke #A97B1D; stroke-w 1; radius 4 }
+    brand { family "Grenze Gotisch"; size 30; weight 600 }
+    nav   { family "Alegreya SC"; size 15; weight 700; tracking 1.4 }
   }
 }
 
-// A page settling onto the table: ink fades in as the sheet lays down.
+// The header settles in once: ink fades up as the book opens.
 anim unfurl {
-  0% { opacity=0; scale=0.98 }
-  100% { opacity=1; scale=1 }
+  0% { opacity=0 }
+  100% { opacity=1 }
 }
 
-// One header button. `action` is the signal name the bridge answers.
+// One header link: plain text that warms under the pointer; the 44u row is
+// the touch floor.
 def NavLink(caption, action) {
-  row w=hug h=38 pad=0,16 style=fx.pill align=center act=action transition=160,ease-out {
-    when hover { bg=color.leatherHover stroke=color.gold stroke-w=1 scale=1.04 }
+  row w=hug h=44 pad=0,12 align=center radius=2 act=action transition=160,ease-out {
+    when hover { bg=color.raised }
     when pressed { opacity=0.75 }
-    when focus-visible { stroke=color.gold stroke-w=2 stroke-align=inside }
-    text caption style=text.nav color=color.cream nowrap
+    when focus-visible { stroke=color.gold stroke-w=1.5 stroke-align=inside }
+    text caption style=text.nav color=color.bone nowrap
   }
 }
 
-col w=fill animate=unfurl,600,once,ease-out,350 {
-  row w=fill pad=13,28 bg=color.leather grain=0.14 align=center gap=16 {
+col w=fill animate=unfurl,500,once,ease-out {
+  row w=fill pad=10,28 bg=color.soot grain=0.08 align=center gap=16 {
     // Phones: brand over nav on its own line — at 390u the one-liner ran
-    // the pills past the right edge ("Character" clipped).
-    when w<560 { axis=col pad=10,16 gap=10 }
-    row#brand w=hug act=nav_home transition=160,ease-out {
-      when hover { scale=1.05 }
-      when pressed { opacity=0.75 }
-      text param.brand style=text.brand color=color.gold
+    // the links past the right edge.
+    when w<560 { axis=col pad=10,16 gap=4 }
+    row#brand w=hug h=44 align=center act=nav_home transition=160,ease-out {
+      when hover { opacity=0.85 }
+      when pressed { opacity=0.7 }
+      when focus-visible { stroke=color.gold stroke-w=1.5 stroke-align=inside }
+      text param.brand style=text.brand color=color.gold nowrap
     }
     spacer
-    row w=hug gap=10 align=center {
+    row w=hug gap=4 align=center {
       NavLink caption="Home" action=nav_home
       NavLink caption="Character" action=nav_character
       when !parked {
@@ -69,9 +67,12 @@ col w=fill animate=unfurl,600,once,ease-out,350 {
       }
     }
   }
-  // soft shadow into the papyrus instead of a gilt hairline
-  // (user: a crisp line here reads as two images glued together)
-  rect w=fill h=13 bg=linear(180, #1A0F0640 0%, #1A0F0600 100%)
+  // The binding's tooling: a gilt rule over a fainter one, the edge of the
+  // cover where it meets the page.
+  rect w=fill h=1 bg=linear(90, #A07A2E00 0%, #A07A2ECC 18%, #D9AC4E 50%, #A07A2ECC 82%, #A07A2E00 100%)
+  rect w=fill h=3 bg=color.soot
+  rect w=fill h=1 bg=linear(90, #4B392600 0%, #4B3926 30%, #4B3926 70%, #4B392600 100%)
+  rect w=fill h=18 bg=linear(180, #0E0A07CC 0%, #0E0A0700 100%)
 }
 
 params {

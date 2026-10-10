@@ -18,9 +18,10 @@
 (() => {
     'use strict';
 
-    const SLAB_VERSION = '44';
-    // Detail marks (clouds/splotches/fibers/flecks) scattered on
-    // <gl-parchment> each load — must match DETAIL in parchment.slab.
+    const SLAB_VERSION = '53';
+    // Detail marks (clouds/splotches/fibers/flecks) scattered on each
+    // ground each load — must match DETAIL in parchment.slab and
+    // vellum.slab (the two grounds share one anchor schema).
     const PARCHMENT_MARKS = 244;
 
     /* The ground is created together with the sheet: a character's hash
@@ -43,8 +44,8 @@
         };
     }
 
-    function scatterParchment(seed) {
-        const host = document.querySelector('gl-parchment');
+    function scatterParchment(seed, tag = 'gl-parchment') {
+        const host = document.querySelector(tag);
         if (!host) return;
         // Remount per creation: a fresh element rebuilds the slab ground
         // from the seed — never a stale backdrop. Entrance runs below
@@ -105,8 +106,10 @@
         } catch (e) { /* decorative; never block the sheet */ }
     }
     const FONTS = [
-        ['Cinzel', '/static/fonts/slab-cinzel-700.ttf'],
-        ['Eagle Lake', '/static/fonts/slab-eagle-lake-400.ttf'],
+        ['Grenze Gotisch', '/static/fonts/slab-grenze-gotisch-600.ttf'],
+        ['Alegreya SC', '/static/fonts/slab-alegreya-sc-700.ttf'],
+        ['IM Fell English', '/static/fonts/slab-im-fell-english-400.ttf'],
+        ['IM Fell English Italic', '/static/fonts/slab-im-fell-english-italic-400.ttf'],
     ];
     /* Forge column param ← /api/choices list key. */
     const FORGE_LISTS = {
@@ -175,6 +178,9 @@
         closeFields();
         document.getElementById('view-home').hidden = name !== 'home';
         document.getElementById('view-sheet').hidden = name !== 'sheet';
+        // The ground follows the view: black vellum for Home, the
+        // parchment leaf for the sheet (index.html hides the other).
+        document.body.dataset.view = name;
     }
 
     function showHome() {
@@ -296,7 +302,10 @@
     }
 
     function onForgeFilter(event) {
-        state.query = ((event.detail && event.detail.text) || '').trim();
+        const text = (event.detail && event.detail.text) || '';
+        state.query = text.trim();
+        // The placeholder leaves on the first keystroke, spaces included.
+        state.forge.filter_hint = text.length === 0;
         paintForge();
     }
 
@@ -407,8 +416,9 @@
             const w = b.width;
             // the open overlay list
             if (h > 150 && h < 200 && w > 150 && w < 500 && el.scrollHeight > el.clientHeight + 20) return true;
-            // any selector field row
-            if (Math.abs(h - 44) < 4 && w > 150 && w < 600) return true;
+            // any selector field row (paired two-a-line on phones, so a
+            // field can be as narrow as ~140px on a 360px screen)
+            if (Math.abs(h - 44) < 4 && w > 100 && w < 600) return true;
             return false;
         });
         if (!inside) closeFields();
@@ -829,17 +839,19 @@
                 import('/static/slab/sheet.js?v=' + SLAB_VERSION),
                 import('/static/slab/sheetbody.js?v=' + SLAB_VERSION),
                 import('/static/slab/parchment.js?v=' + SLAB_VERSION),
+                import('/static/slab/vellum.js?v=' + SLAB_VERSION),
             ]).then((modules) => registerFonts(modules[2]));
         } catch (error) {
             console.error('slab: the components failed to load', error);
             return;
         }
 
-        /* Home's own imperfection: a fresh ground for the visit; a
-           sheet redraws it from its hash when it paints (see
-           applyGenerated). Slab owns the paint — this only aims
-           anchors; no SVG, no CSS lines. */
+        /* Each ground's own imperfection: the parchment takes the
+           character's hash (a sheet redraws it from its hash when it
+           paints, see applyGenerated), the Home vellum a fresh lottery per
+           visit. Slab owns the paint — this only aims anchors. */
         scatterParchment(location.hash || 'home:' + Date.now());
+        scatterParchment('vellum:' + Date.now(), 'gl-vellum');
 
         state.shell = document.querySelector('gl-shell');
         state.forge = document.querySelector('gl-forge');

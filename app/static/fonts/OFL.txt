@@ -1,4 +1,20 @@
-Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+The faces in this directory are all licensed under the SIL Open Font
+License, Version 1.1:
+
+slab-grenze-gotisch-600.ttf
+  Copyright 2020 The Grenze Gotisch Project Authors
+  (https://github.com/Omnibus-Type/Grenze-Gotisch)
+  Latin subset of the 600-weight instance.
+
+slab-alegreya-sc-700.ttf
+  Copyright 2011 The Alegreya Project Authors
+  (https://github.com/huertatipografica/Alegreya)
+  Latin subset of the Bold.
+
+slab-im-fell-english-400.ttf, slab-im-fell-english-italic-400.ttf
+  (c) 2007 Igino Marini (www.iginomarini.com), with Reserved Font Name
+  IM FELL English. Shipped unmodified (no subsetting), as the Reserved
+  Font Name requires.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

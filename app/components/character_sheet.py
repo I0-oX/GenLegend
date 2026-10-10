@@ -2324,7 +2324,7 @@ def character_sheet_data(
             "slots_title": (
                 slots[ "title" ]
                 if slots
-                else "SPELL SLOTS"
+                else "Spell Slots"
                 ),
             "slot_notes": (
                 slots[ "notes" ]

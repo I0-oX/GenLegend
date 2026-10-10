@@ -3,16 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E0A07">
+  <meta name="color-scheme" content="dark">
   <title>Gen Legend</title>
- <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- style.css faces: the same Google Fonts the old shell linked, folded
-       into ONE css2 request (19 stylesheet fetches → 1; each request is a
-       render-blocking RTT on a phone) with display=swap so text paints
-       before the webfonts land. The old shell linked Manufacturing Consent
-       and UnifrakturMaguntia; nothing in the shipped assets names either
-       family, so they went with the fold. -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Beau+Rivage&family=Cinzel:ital@0;1&family=Cinzel+Decorative&family=Eagle+Lake&family=Fleur+De+Leah&family=IM+Fell+Double+Pica:ital@0;1&family=IM+Fell+Double+Pica+SC&family=IM+Fell+DW+Pica&family=IM+Fell+DW+Pica+SC&family=IM+Fell+English&family=IM+Fell+English+SC&family=IM+Fell+French+Canon+SC&family=IM+Fell+Great+Primer:ital@0;1&family=IM+Fell+Great+Primer+SC&family=Italianno&family=Spectral+SC:wght@400;600;700&family=Tangerine:wght@400;700&display=swap">
+  <!-- No webfont request: every face the page paints is self-hosted under
+       /static/fonts/ (OFL). The slab components register their own copies
+       (app.js FONTS); the @font-face below is only for the DOM loader. -->
   <link rel="stylesheet" href="/static/style.css?v=3">
   <!-- The static site's own chrome: it must come after style.css so its
        ties win — the legacy fallthrough keeps the light theme, this page
@@ -39,9 +35,21 @@
    margin-bottom: -210px;
   }
 
+  @font-face {
+   font-family: 'GL Fell Italic';
+   src: url('/static/fonts/slab-im-fell-english-italic-400.ttf') format('truetype');
+   font-style: normal;
+   font-weight: 400;
+   font-display: swap;
+  }
+
+  /* The book is black: the canvas behind every slab layer (and the
+     overscroll a phone shows past either end) is soot, never white. */
   html {
-   background-color: #dcc49a;
-   color: #2b1e12;
+   background-color: #0E0A07;
+   color: #ECDFC0;
+   color-scheme: dark;
+   scrollbar-color: #6E5536 #0E0A07;
   }
   body {
    height: auto; /* style.css pins height:100% — that truncates the column
@@ -54,25 +62,92 @@
    position: relative;
    z-index: 0;
    background-color: transparent;
-   color: #2b1e12;
+   color: #ECDFC0;
+  }
+  ::selection {
+   background: #D9AC4ED9;
+   color: #0E0A07;
   }
 
-  /* The papyrus sheet body is a slab component (app/slab/parchment.slab →
-     <gl-parchment>): belly wash, procedural grain and age stains. Fixed full
-     viewport behind all content and never hit-testable — a hit-testable
-     backdrop would swallow every click on the page. */
-  gl-parchment {
+  /* The candle: one warm pool of light on the black vellum, above the
+     ground (z:-2) and below every page. It breathes on an irregular
+     cycle — opacity and transform only, so the compositor runs it and the
+     slab ground never repaints. Still under reduced motion. */
+  .candle {
+   position: fixed;
+   inset: -6%;
+   z-index: -1;
+   pointer-events: none;
+   background:
+    radial-gradient(ellipse 34% 26% at 50% 16%, rgba(255, 214, 150, 0.11), rgba(255, 214, 150, 0) 72%),
+    radial-gradient(ellipse 62% 52% at 50% 20%, rgba(232, 168, 86, 0.15), rgba(232, 168, 86, 0.05) 48%, rgba(232, 168, 86, 0) 78%);
+   transform-origin: 50% 18%;
+   animation: candle 9s infinite ease-in-out;
+  }
+  @keyframes candle {
+   0%   { opacity: 0.92; transform: translate3d(0, 0, 0) scale(1); }
+   9%   { opacity: 1;    transform: translate3d(0.4%, -0.3%, 0) scale(1.012); }
+   14%  { opacity: 0.84; transform: translate3d(-0.3%, 0.2%, 0) scale(0.994); }
+   23%  { opacity: 0.97; transform: translate3d(0.2%, 0, 0) scale(1.006); }
+   37%  { opacity: 0.9;  transform: translate3d(-0.5%, 0.3%, 0) scale(0.998); }
+   46%  { opacity: 1;    transform: translate3d(0.3%, -0.2%, 0) scale(1.01); }
+   55%  { opacity: 0.86; transform: translate3d(0, 0.3%, 0) scale(0.996); }
+   68%  { opacity: 0.95; transform: translate3d(-0.2%, -0.1%, 0) scale(1.004); }
+   77%  { opacity: 0.82; transform: translate3d(0.4%, 0.2%, 0) scale(0.992); }
+   88%  { opacity: 0.98; transform: translate3d(-0.3%, -0.2%, 0) scale(1.008); }
+   100% { opacity: 0.92; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+   .candle { animation: none; }
+  }
+
+  /* The summon loader is a dark ritual already; it only takes the house
+     soot, the house gold leaf (style.css paints it a pure #FFD700) and the
+     house italic. */
+  #loader {
+   background: rgba(14, 10, 7, 0.95);
+  }
+  #loader .sol-layer {
+   color: #D9AC4E;
+   text-shadow: none;
+  }
+  #loader .planet {
+   color: #BF9440;
+  }
+  #loader .orbit-layer {
+   border-color: rgba(160, 122, 46, 0.35);
+  }
+  #loader-message {
+   font-family: 'GL Fell Italic', serif;
+   font-size: 1.25rem;
+   letter-spacing: 0.01em;
+   color: #F0D58E;
+   text-shadow: none;
+  }
+
+  /* Two grounds, one per view, both slab components fixed full viewport
+     behind all content and never hit-testable (a hit-testable backdrop
+     would swallow every click on the page):
+       Home  → <gl-vellum>    (app/slab/vellum.slab): the black-dyed vellum
+                              of the closed book, lit by the candle;
+       Sheet → <gl-parchment> (app/slab/parchment.slab): the parchment leaf
+                              the character is written on.
+     app.js sets body[data-view] and re-scatters both grounds' anchors per
+     load; the hidden one is display:none, so only one ever paints. */
+  gl-parchment,
+  gl-vellum {
    position: fixed;
    inset: 0;
    z-index: -2;
    display: block;
    pointer-events: none;
   }
+  body[data-view="home"] gl-parchment,
+  body[data-view="sheet"] gl-vellum,
+  body[data-view="sheet"] .candle {
+   display: none;
+  }
 
-  /* The whole ground — strips, mottle, foxing, burns, vignette — is slab
-     now (app/slab/parchment.slab → <gl-parchment>); app.js re-scatters its
-     anchors per load. This <style> block keeps only legacy content
-     overrides; no ruled CSS lines remain. */
   /* Welcome / tablet chrome is gone: <gl-forge> owns the whole home, and
      only owes it a generous width. */
   .forge-host {
@@ -80,7 +155,7 @@
    margin-top: 1rem;
   }
 
-  /* The generated sheet is content written ON the papyrus:
+  /* The generated sheet is ink written ON the parchment leaf:
      <gl-sheetbody> (app/slab/sheetbody.slab) paints its own ink, rules and
      padding, so the page only owes it a column and the gap under the
      reforge bar. */
@@ -88,13 +163,24 @@
    display: block;
    margin-top: 1.25rem;
   }
+
+  /* Print only the sheet: its ink is already dark on transparent, so it
+     lands on white paper as written. */
+  @media print {
+   html, body { background: #fff !important; }
+   gl-parchment, gl-vellum, .candle, gl-shell, gl-footer, gl-sheet, #loader { display: none !important; }
+   gl-sheetbody { margin-top: 0; }
+  }
   </style>
 </head>
-<body>
-  <!-- The papyrus sheet body itself: procedural slab wash + grain
-       (app/slab/parchment.slab → <gl-parchment>). Fixed full viewport behind all
-       content; pointer-events:none so it can never eat a click. -->
+<body data-view="home">
+  <!-- The two grounds (see gl-parchment / gl-vellum above): procedural slab
+       wash + grain, fixed full viewport behind all content;
+       pointer-events:none so they can never eat a click. -->
+  <gl-vellum></gl-vellum>
   <gl-parchment></gl-parchment>
+  <!-- The candle's light on the Home vellum (see .candle above). -->
+  <div class="candle" aria-hidden="true"></div>
 
   <!-- The summon loader overlay (AtlasVenustas/Tools_of_Loader.py). -->
   <div id="loader" aria-live="polite" aria-busy="true">
@@ -137,6 +223,6 @@
 
   <script src="/static/js/summon-loader.js"></script>
   <script src="/static/js/eldritch.js"></script>
-  <script type="module" src="/static/js/app.js?v=27"></script>
+  <script type="module" src="/static/js/app.js?v=31"></script>
 </body>
 </html>

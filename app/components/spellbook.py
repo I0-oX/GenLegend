@@ -830,7 +830,7 @@ def spell_slots_data(
         )
 
     return {
-            "title": "PACT MAGIC" if is_warlock else "SPELL SLOTS",
+            "title": "Pact Magic" if is_warlock else "Spell Slots",
             "table": {
                 "rows": rows,
                 },
